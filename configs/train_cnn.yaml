@@ -1,0 +1,9 @@
+# Training run for the course CNN (L21), reproduced as a pipeline (L60).
+seed: 0
+threads: 2
+epochs: 8            # L21 trains 30 epochs; the pipeline default is shorter and keeps the best validation epoch
+batch_size: 64
+lr: 0.001
+val_size: 8000       # taken from the official test set with a seeded permutation, as in L21
+data_dir: ~/ai01_env/data
+out_dir: artifacts

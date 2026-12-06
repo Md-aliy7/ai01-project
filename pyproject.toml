@@ -1,0 +1,23 @@
+[project]
+name = "ai01app"
+version = "0.1.0"
+description = "AI01 Module 11 reference project: a trained model as a small product (pipeline, API, UI, RAG)"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP"]
+ignore = ["B008"]          # FastAPI's File(...) and Form(...) defaults are the documented idiom
+
+[tool.ruff.lint.per-file-ignores]
+"src/ai01app/clip.py" = ["B905"]   # kept identical to the L52 notebook so its checkpoint loads unchanged

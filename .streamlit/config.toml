@@ -1,0 +1,7 @@
+# Streamlit settings for this project, read when you run streamlit from the project root (Streamlit 1.68).
+# No e-mail prompt on the first run, and no usage statistics (the same as docker/ui.Dockerfile).
+[server]
+showEmailPrompt = false
+
+[browser]
+gatherUsageStats = false

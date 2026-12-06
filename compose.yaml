@@ -1,0 +1,29 @@
+# The whole system on one small machine (L64, L65): api + llm + ui. Only the ui port is published; nginx on the host
+# terminates HTTPS in front of it (L65). Fits a 2 GB instance: the limits below add up to about 1.7 GB.
+services:
+  api:
+    build: {context: ., dockerfile: docker/api.Dockerfile}
+    image: ${REGISTRY:-ai01}/ai01-api:${TAG:-dev}
+    environment:
+      LLM_URL: http://llm:8080
+      CLIP_CHECKPOINT: /app/artifacts/mini_clip.pt
+      OMP_NUM_THREADS: "2"
+    volumes: ["./artifacts:/app/artifacts:ro"]
+    mem_limit: 900m
+    restart: unless-stopped
+    depends_on: [llm]
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: ["-m", "/models/qwen2.5-0.5b-instruct-q4_k_m.gguf", "--host", "0.0.0.0", "--port", "8080",
+              "-c", "2048", "-t", "2", "--n-predict", "256"]
+    volumes: ["./models:/models:ro"]
+    mem_limit: 600m
+    restart: unless-stopped
+  ui:
+    build: {context: ., dockerfile: docker/ui.Dockerfile}
+    image: ${REGISTRY:-ai01}/ai01-ui:${TAG:-dev}
+    environment: {API_URL: "http://api:8000"}
+    ports: ["${UI_BIND:-127.0.0.1}:8501:8501"]
+    mem_limit: 200m
+    restart: unless-stopped
+    depends_on: [api]

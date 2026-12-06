@@ -1,0 +1,204 @@
+{
+  "health": {
+    "status": "ok",
+    "version": "0.1.0",
+    "models": {
+      "classifier": "0.1.0",
+      "matcher": "L52 mini-CLIP",
+      "retriever": "596 chunks"
+    },
+    "load_seconds": 3.05,
+    "errors": {}
+  },
+  "classify": {
+    "n": 200,
+    "top1": 0.905,
+    "p50_ms": 2.7,
+    "p95_ms": 3.5
+  },
+  "retrieval": {
+    "n": 35,
+    "recall@1": 0.571,
+    "recall@3": 0.914,
+    "recall@5": 0.943,
+    "p50_ms": 10.9,
+    "p95_ms": 13.7
+  },
+  "generation": {
+    "n": 8,
+    "answered": 8,
+    "citations_valid": 8,
+    "median_seconds": 2.55,
+    "completion_tokens_per_second_overall": 28.2,
+    "rows": [
+      {
+        "lesson": "L01",
+        "seconds": 1.6,
+        "answer": "[1] (L01-13, What it means to learn representations) A model with adjustable numbers, a loss that scores its mistakes and an optimizer turn raw examples into useful features, layer by layer.",
+        "citations_valid": true,
+        "usage": {
+          "completion_tokens": 45,
+          "prompt_tokens": 448,
+          "total_tokens": 493,
+          "prompt_tokens_details": {
+            "cached_tokens": 447
+          }
+        },
+        "llm_error": null,
+        "retrieved": [
+          "L01",
+          "L01",
+          "L01",
+          "L32"
+        ]
+      },
+      {
+        "lesson": "L05",
+        "seconds": 2.8,
+        "answer": "[2] (L05-24, The gradient descent loop) How can a model improve its weights step by step using the slope of its loss? Gradient of the loss, a step against it scaled by $\\eta$, repeat. On a bowl, $0 < \\eta \\lambda < 2$: too small crawls, too large overshoots.",
+        "citations_valid": true,
+        "usage": {
+          "completion_tokens": 76,
+          "prompt_tokens": 476,
+          "total_tokens": 552,
+          "prompt_tokens_details": {
+            "cached_tokens": 475
+          }
+        },
+        "llm_error": null,
+        "retrieved": [
+          "L05",
+          "L05",
+          "L05",
+          "L06"
+        ]
+      },
+      {
+        "lesson": "L13",
+        "seconds": 3.7,
+        "answer": "[1] (L13-11, Recap) How can gradient descent reach a good solution in less time? Follow the gradient: with thousands of parameters a random direction is almost at right angles to it. Each eigen-direction shrinks on its own, by $1 - \\eta\\lambda$; the condition number $\\kappa$ sets the speed. One learning rate cannot suit steep and flat at once: the flat direction crawls. Next: momentum.",
+        "citations_valid": true,
+        "usage": {
+          "completion_tokens": 96,
+          "prompt_tokens": 470,
+          "total_tokens": 566,
+          "prompt_tokens_details": {
+            "cached_tokens": 469
+          }
+        },
+        "llm_error": null,
+        "retrieved": [
+          "L13",
+          "L13",
+          "L13",
+          "L05"
+        ]
+      },
+      {
+        "lesson": "L22",
+        "seconds": 2.3,
+        "answer": "[2] (L22-21, Lighter networks) Depthwise separable convolutions are the key component making MobileNets efficient. How can a CNN keep its accuracy while using far fewer parameters and operations? On a phone, parameters and multiply-adds are scarce.",
+        "citations_valid": true,
+        "usage": {
+          "completion_tokens": 59,
+          "prompt_tokens": 434,
+          "total_tokens": 493,
+          "prompt_tokens_details": {
+            "cached_tokens": 433
+          }
+        },
+        "llm_error": null,
+        "retrieved": [
+          "L22",
+          "L22",
+          "L45",
+          "L24"
+        ]
+      },
+      {
+        "lesson": "L30",
+        "seconds": 2.9,
+        "answer": "[2] (L29-15, Recap) A recurrent cell carries a hidden state forward and applies the same weights at every step, so one small network reads any length. Backpropagation through the unrolled chain trains it, one chunk at a time. Perplexity on kept-out text: trained RNN 5.79, counted bigram 11.96.",
+        "citations_valid": true,
+        "usage": {
+          "completion_tokens": 83,
+          "prompt_tokens": 493,
+          "total_tokens": 576,
+          "prompt_tokens_details": {
+            "cached_tokens": 492
+          }
+        },
+        "llm_error": null,
+        "retrieved": [
+          "L29",
+          "L29",
+          "L30",
+          "L13"
+        ]
+      },
+      {
+        "lesson": "L34",
+        "seconds": 2.9,
+        "answer": "[3] (L32-01, All pairs at once) Compared to RNNs, Transformers could handle sequential data in parallel instead of processing a word at a timestep. A recurrent network walks the five tokens \"she sat by the river\" one step at a time. Self-attention links every token with every other token in one step: good for long-range links, costly for very long sequences.",
+        "citations_valid": true,
+        "usage": {
+          "completion_tokens": 85,
+          "prompt_tokens": 390,
+          "total_tokens": 475,
+          "prompt_tokens_details": {
+            "cached_tokens": 389
+          }
+        },
+        "llm_error": null,
+        "retrieved": [
+          "L51",
+          "L38",
+          "L32",
+          "L34"
+        ]
+      },
+      {
+        "lesson": "L38",
+        "seconds": 2.2,
+        "answer": "[2] (L01-05, Representation learning) Representation learning aims to learn informative representations of objects from raw data automatically. Hand-made features: brightness, number of corners, a hole in the middle. Learned features: numbers inside the model, tuned by the optimizer. NLP: natural language processing, computers working with human language.",
+        "citations_valid": true,
+        "usage": {
+          "completion_tokens": 71,
+          "prompt_tokens": 401,
+          "total_tokens": 472,
+          "prompt_tokens_details": {
+            "cached_tokens": 400
+          }
+        },
+        "llm_error": null,
+        "retrieved": [
+          "L28",
+          "L01",
+          "L34",
+          "L24"
+        ]
+      },
+      {
+        "lesson": "L42",
+        "seconds": 1.1,
+        "answer": "[2] (L42-01, Prompt learning) It reformulates the downstream tasks as the conditional language modeling form with a textual prompt as task instruction.",
+        "citations_valid": true,
+        "usage": {
+          "completion_tokens": 35,
+          "prompt_tokens": 397,
+          "total_tokens": 432,
+          "prompt_tokens_details": {
+            "cached_tokens": 396
+          }
+        },
+        "llm_error": null,
+        "retrieved": [
+          "L28",
+          "L42",
+          "L42",
+          "L38"
+        ]
+      }
+    ]
+  }
+}
