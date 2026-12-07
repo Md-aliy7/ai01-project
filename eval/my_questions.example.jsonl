@@ -1,0 +1,4 @@
+{"question": "How does dropout reduce overfitting?", "lesson": "L16", "in_scope": true}
+{"question": "Why do residual connections help very deep networks?", "lesson": "L22", "in_scope": true}
+{"question": "What does the Adam optimizer keep for each parameter?", "lesson": "L14", "in_scope": true}
+{"question": "How do I renew a passport?", "in_scope": false}
