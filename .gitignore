@@ -5,4 +5,4 @@ __pycache__/
 models/
 samples/
 .env
-data/
+/data/
