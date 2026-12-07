@@ -41,3 +41,4 @@ def test_read_image_refuses_bad_and_large_uploads():
 def test_citations():
     assert cited("Residual paths keep gradients [1][3].", 4) == ([1, 3], True)
     assert cited("See [5].", 4) == ([5], False)
+    assert cited("It has 76.1% accuracy.", 4) == ([], False)

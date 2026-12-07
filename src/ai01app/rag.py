@@ -120,4 +120,4 @@ def generate(messages, max_tokens=200, timeout=120):
 def cited(answer: str, n_sources: int):
     """Source numbers cited in the answer, and whether every citation points at a retrieved source."""
     nums = sorted({int(x) for x in re.findall(r"\[(\d+)\]", answer)})
-    return nums, all(1 <= n <= n_sources for n in nums)
+    return nums, bool(nums) and all(1 <= n <= n_sources for n in nums)
