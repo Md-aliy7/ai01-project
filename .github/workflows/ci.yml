@@ -49,8 +49,9 @@ jobs:
         id: names
         run: |
           owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-          echo "api=ghcr.io/$owner/ai01-api:${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
-          echo "ui=ghcr.io/$owner/ai01-ui:${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          tag=$(echo "${{ github.ref_name }}" | tr '/' '-')
+          echo "api=ghcr.io/$owner/ai01-api:$tag" >> "$GITHUB_OUTPUT"
+          echo "ui=ghcr.io/$owner/ai01-ui:$tag" >> "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@v6
         with:
           context: .
