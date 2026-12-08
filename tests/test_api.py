@@ -50,3 +50,7 @@ def test_bad_upload_is_422_and_missing_model_is_503(client):
     assert client.post("/v1/match", files={"file": ("x.png", _png(), "image/png")},
                        data={"captions": ["a", "b"]}).status_code == 503
     assert client.post("/v1/ask", json={"question": "what is a tensor?"}).status_code == 503
+
+
+def test_classes(client):
+    assert client.get("/v1/classes").json()["classes"][7] == "Sneaker"

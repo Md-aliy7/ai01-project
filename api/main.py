@@ -11,6 +11,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
 from ai01app import __version__
+from ai01app.cnn import CLASSES
 from ai01app.service import BadImage, load_services, read_image
 
 STATE = {}
