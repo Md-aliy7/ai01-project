@@ -88,6 +88,11 @@ def health():
     return {"status": "ok", **services().status()}
 
 
+@app.get("/v1/classes")
+def classes():
+    return {"classes": list(CLASSES)}
+
+
 @app.post("/v1/classify", response_model=ClassifyResponse)
 async def classify(file: UploadFile = File(...), top_k: int = Form(3, ge=1, le=10), invert: bool = Form(False)):
     clf = services().classifier
