@@ -12,15 +12,22 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # One run per branch or pull request: a newer push cancels the older pull request run still in progress.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: requirements/*.txt
       - name: Install
         run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements/dev.txt
       - name: Lint
@@ -32,6 +39,7 @@ jobs:
     # Build both images on every push; publish them to GHCR only for a version tag.
     needs: test
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
