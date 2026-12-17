@@ -1,0 +1,8 @@
+batch_size: 64
+data_dir: ~/ai01_env/data
+epochs: 8
+lr: 0.001
+out_dir: artifacts/repro
+seed: 0
+threads: 2
+val_size: 8000
