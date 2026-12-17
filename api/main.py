@@ -59,6 +59,7 @@ class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
     k: int = Field(default=4, ge=1, le=8)
     generate: bool = True
+    min_score: float | None = Field(default=None, ge=0, le=1)   # None: RAG_MIN_SCORE (L66)
 
 
 class Source(BaseModel):
@@ -74,6 +75,7 @@ class AskResponse(BaseModel):
     sources: list[Source]
     citations_valid: bool | None = None
     llm_error: str | None = None
+    abstained: bool = False
     usage: dict = {}
 
 
@@ -119,11 +121,13 @@ def ask(req: AskRequest):
     r = services().retriever
     if r is None:
         raise HTTPException(status_code=503, detail="retriever not loaded")
-    from ai01app.rag import build_prompt, cited, generate
+    from ai01app.rag import MIN_SCORE, NOT_COVERED, build_prompt, cited, generate
     hits = r.search(req.question, req.k)
     sources = [Source(rank=h.rank, id=h.id, lesson=h.lesson, heading=h.heading, score=round(h.score, 4)) for h in hits]
     if not req.generate:
         return AskResponse(answer=None, sources=sources)
+    if hits[0].score < (MIN_SCORE if req.min_score is None else req.min_score):   # nothing fits: no model call
+        return AskResponse(answer=NOT_COVERED, sources=sources, abstained=True)
     try:
         answer, usage, _ = generate(build_prompt(req.question, hits))
     except Exception as e:      # noqa: BLE001 - the sources are still useful without the model

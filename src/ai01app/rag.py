@@ -14,6 +14,10 @@ import numpy as np
 
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 LLM_URL = os.environ.get("LLM_URL", "http://llm:8080")
+# Below this top-1 cosine the API answers NOT_COVERED without calling the model (calibrated in L66: eval/calibrate.py).
+# RAG_MIN_SCORE=0 switches abstention off (the "before" of L66-13; Part 2's L76 baseline).
+MIN_SCORE = float(os.environ.get("RAG_MIN_SCORE", "0.35"))
+NOT_COVERED = "The course notes do not cover this question."
 
 SYSTEM = ("You answer questions about a deep learning course. Use only the numbered sources. Cite every claim with "
           "its source number in square brackets, like [2]. If the sources do not contain the answer, say that the "
@@ -46,6 +50,22 @@ def slide_chunks(slides_path: Path, lesson: str, drop_previews: bool = True):
             yield cid, heading, " ".join(body)
 
 
+def chunk_text(text: str, size: int = 200, overlap: int = 32, spans=None):
+    """Cut a long text into windows of `size` tokens, each sharing `overlap` tokens with the one before (L66).
+
+    spans(text) returns the (start, end) character span of every token; the default counts words, ingest.py passes
+    the encoder's word pieces, so size counts what the encoder counts. Each window is a slice of the original text."""
+    if not 0 <= overlap < size:
+        raise ValueError("need 0 <= overlap < size")
+    sp = spans(text) if spans else [m.span() for m in re.finditer(r"\S+", text)]
+    step, out = size - overlap, []
+    for i in range(0, max(len(sp) - overlap, 1), step):
+        w = sp[i:i + size]
+        if w:
+            out.append(text[w[0][0]:w[-1][1]])
+    return out
+
+
 @dataclass
 class Hit:
     rank: int
@@ -61,9 +81,17 @@ class Retriever:
         import faiss
         from sentence_transformers import SentenceTransformer
         index_dir = Path(index_dir)
-        self.chunks = [json.loads(line) for line in (index_dir / "chunks.jsonl").read_text().splitlines()]
+        meta_path = index_dir / "meta.json"
+        self.meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+        if self.meta.get("embed_model", model_name) != model_name:     # the embedding contract (L66-10)
+            raise ValueError(f"index built with {self.meta['embed_model']}, EMBED_MODEL is {model_name}: "
+                             "re-run rag/ingest.py")
+        self.chunks = [json.loads(line) for line in
+                       (index_dir / "chunks.jsonl").read_text(encoding="utf-8").splitlines()]
         self.index = faiss.read_index(str(index_dir / "index.faiss"))
         self.model = SentenceTransformer(model_name, device="cpu")
+        if self.index.d != self.model.get_embedding_dimension():
+            raise ValueError(f"index dim {self.index.d} != encoder dim: re-run rag/ingest.py")
 
     def embed(self, texts):
         return self.model.encode(texts, normalize_embeddings=True, convert_to_numpy=True).astype(np.float32)
@@ -92,4 +120,4 @@ def generate(messages, max_tokens=200, timeout=120):
 def cited(answer: str, n_sources: int):
     """Source numbers cited in the answer, and whether every citation points at a retrieved source."""
     nums = sorted({int(x) for x in re.findall(r"\[(\d+)\]", answer)})
-    return nums, all(1 <= n <= n_sources for n in nums)
+    return nums, bool(nums) and all(1 <= n <= n_sources for n in nums)
